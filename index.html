@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova Chatbot</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .chat-container {
+      width: 420px;
+      height: 600px;
+      background: #1e293b;
+      border-radius: 15px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+      overflow: hidden;
+    }
+    .chat-header {
+      background: #334155;
+      padding: 15px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      color: white;
+    }
+    .chat-body {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .message {
+      margin: 8px 0;
+      padding: 10px 15px;
+      border-radius: 12px;
+      max-width: 80%;
+      word-wrap: break-word;
+      animation: fadeIn 0.3s ease-in;
+      color: white;
+    }
+    .user {
+      background: #3b82f6;
+      align-self: flex-end;
+    }
+    .bot {
+      background: #475569;
+      align-self: flex-start;
+    }
+    .chat-footer {
+      display: flex;
+      border-top: 1px solid #334155;
+      padding: 10px;
+      background: #1e293b;
+    }
+    .chat-footer input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      outline: none;
+      border-radius: 10px;
+      background: #334155;
+      color: white;
+    }
+    .chat-footer button {
+      margin-left: 10px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 10px;
+      background: #3b82f6;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .chat-footer button:hover {
+      background: #2563eb;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">🤖 Nova Chatbot</div>
+    <div class="chat-body" id="chat-body">
+      <div class="message bot">Hi! I’m Nova, your smart AI assistant. Ask me anything 😃</div>
+    </div>
+    <div class="chat-footer">
+      <input type="text" id="usermessage" placeholder="Type your message...">
+      <button id="sendBtn">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const chatBody = document.getElementById("chat-body");
+    const input = document.getElementById("usermessage");
+    const sendBtn = document.getElementById("sendBtn");
+
+    function addMessage(text, sender) {
+      const msg = document.createElement("div");
+      msg.classList.add("message", sender);
+      msg.innerText = text;
+      chatBody.appendChild(msg);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    async function getBotResponse(userText) {
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: userText })
+        });
+        const data = await res.json();
+        return data.reply;
+      } catch {
+        return "⚠️ Sorry, I couldn’t connect to Nova’s brain.";
+      }
+    }
+
+    async function handleSend() {
+      const userText = input.value.trim();
+      if (!userText) return;
+
+      addMessage(userText, "user");
+      input.value = "";
+
+      const typingMsg = document.createElement("div");
+      typingMsg.classList.add("message", "bot");
+      typingMsg.innerText = "Nova is typing...";
+      chatBody.appendChild(typingMsg);
+      chatBody.scrollTop = chatBody.scrollHeight;
+
+      const botReply = await getBotResponse(userText);
+
+      typingMsg.remove();
+      addMessage(botReply, "bot");
+    }
+
+    sendBtn.addEventListener("click", handleSend);
+    input.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") handleSend();
+    });
+  </script>
+</body>
+</html>
